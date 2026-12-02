@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios - USACODI</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
+        .contenedor { max-width: 950px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { padding: 8px; margin: 5px 0 12px 0; width: 100%; box-sizing: border-box; }
+        button { background-color: #0056b3; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #0056b3; color: white; }
+        .btn-eliminar { color: red; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h2>Módulo de Gestión de Usuarios - Proyecto USACODI</h2>
+
+    <!-- Formulario conectado al método POST /guardar -->
+    <form th:action="@{/guardar}" th:object="${usuario}" method="post">
+        <label>Nombres:</label>
+        <input type="text" th:field="*{nombres}" required>
+
+        <label>Apellidos:</label>
+        <input type="text" th:field="*{apellidos}" required>
+
+        <label>Edad:</label>
+        <input type="number" th:field="*{edad}" required>
+
+        <label>Dirección:</label>
+        <input type="text" th:field="*{direccion}" required>
+
+        <label>Correo:</label>
+        <input type="email" th:field="*{correo}" required>
+
+        <label>Contraseña:</label>
+        <input type="password" th:field="*{contrasena}" required>
+
+        <label>Teléfono:</label>
+        <input type="text" th:field="*{telefono}" required>
+
+        <label>ID Rol:</label>
+        <input type="number" th:field="*{idRol}" value="1" required>
+
+        <button type="submit">Guardar Usuario</button>
+    </form>
+
+    <!-- Tabla dinámica cargada desde MySQL mediante Thymeleaf -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Edad</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.idUsuario}"></td>
+                <td th:text="${u.nombres}"></td>
+                <td th:text="${u.apellidos}"></td>
+                <td th:text="${u.edad}"></td>
+                <td th:text="${u.correo}"></td>
+                <td th:text="${u.telefono}"></td>
+                <td th:text="${u.idRol}"></td>
+                <td>
+                    <a class="btn-eliminar" th:href="@{/eliminar/{id}(id=${u.idUsuario})}">Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
