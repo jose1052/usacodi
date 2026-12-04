@@ -1,9 +1,10 @@
 package com.usacodi.usacodi_framework.modelo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "usuario") // Verifica que en MySQL tu tabla se llame "usuario" o "usuarios"
+@Table(name = "usuario")
 public class Usuario {
 
     @Id
@@ -11,28 +12,28 @@ public class Usuario {
     @Column(name = "id_usuario")
     private Integer idUsuario;
 
-    @Column(name = "nombres", nullable = false, length = 100)
+    @Column(name = "nombres", nullable = false, length = 40)
     private String nombres;
 
-    @Column(name = "apellidos", nullable = false, length = 100)
+    @Column(name = "apellidos", nullable = false, length = 40)
     private String apellidos;
 
-    @Column(name = "edad", nullable = false)
+    @Column(name = "edad")
     private Integer edad;
 
-    @Column(name = "direccion", nullable = false, length = 150)
+    @Column(name = "direccion", length = 40)
     private String direccion;
 
-    @Column(name = "correo", nullable = false, unique = true, length = 100)
+    @Column(name = "correo", nullable = false, unique = true, length = 50)
     private String correo;
 
     @Column(name = "contraseña", nullable = false, length = 100)
     private String contrasena;
 
-    @Column(name = "telefono", nullable = false, length = 20)
+    @Column(name = "telefono", nullable = false, length = 15)
     private String telefono;
 
-    @Column(name = "id_rol", nullable = false)
+    @Column(name = "id_rol")
     private Integer idRol;
 
     public Usuario() {
@@ -56,6 +57,7 @@ public class Usuario {
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getContrasena() { return contrasena; }
     public void setContrasena(String contrasena) { this.contrasena = contrasena; }
 

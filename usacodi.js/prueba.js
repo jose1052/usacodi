@@ -382,28 +382,52 @@ function confirmarCancelacionUsuario() {
 // ==========================================
 
 // Al presionar Guardar (Crear o Actualizar)
-document.getElementById('form-usuario').addEventListener('submit', function(event) {
-    event.preventDefault();
+document.getElementById("gestionusuario").addEventListener("submit", async function(e) {
+    e.preventDefault(); // Evita que la página se recargue sola
 
-    const nombres = document.getElementById('nombres').value;
-    const apellidos = document.getElementById('apellidos').value;
-    const cargo = document.getElementById('cargo').value;
-    const rol = document.getElementById('rol').value;
-    const inputFoto = document.getElementById('foto-perfil');
+    // 1. Captura los datos de tus inputs (ajusta los IDs según tu HTML)
+    const datosUsuario = {
+        nombres: document.getElementById("nombres").value,
+        apellidos: document.getElementById("apellidos").value,
+        edad: parseInt(document.getElementById("edad").value),
+        direccion: document.getElementById("direccion").value,
+        correo: document.getElementById("correo").value,
+        contrasena: document.getElementById("contrasena").value,
+        telefono: document.getElementById("telefono").value,
+        idRol: parseInt(document.getElementById("idRol").value)
+    };
 
-    if (!nombres || !apellidos) {
-        alert("Por favor, complete los datos básicos del usuario.");
-        return;
+    try {
+        // 2. Envía los datos al backend de Spring Boot
+        const respuesta = await fetch("http://localhost:8080/api/usuarios", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datosUsuario)
+        });
+
+        if (respuesta.ok) {
+            const usuarioGuardado = await respuesta.json();
+            console.log("Guardado en MySQL:", usuarioGuardado);
+            // Aquí llamas a tu panel de notificación exitosa y limpias el formulario
+            this.reset();
+            cargarUsuariosEnTabla(); // Actualiza tu tabla visual
+        } else {
+            alert("Error al guardar el usuario en la base de datos.");
+        }
+    } catch (error) {
+        console.error("Error de conexión con Spring Boot:", error);
     }
-
-    const esEdicion = document.getElementById('cedula-buscar').value !== "";
-    const tipoAccion = esEdicion ? 'editar' : 'crear';
-    const mensaje = esEdicion 
-        ? `El usuario con cédula ${document.getElementById('cedula-buscar').value} ha sido actualizado correctamente.`
-        : `El usuario ha sido registrado en el sistema con éxito.`;
-
-    mostrarPanelNotificacion(tipoAccion, mensaje, `${nombres} ${apellidos}`, `${cargo} / ${rol}`, inputFoto);
 });
+
+// Función para traer los usuarios de MySQL y pintarlos en tu tabla HTML
+async function cargarUsuariosEnTabla() {
+    const respuesta = await fetch("http://localhost:8080/api/usuarios");
+    const usuarios = await respuesta.json();
+    console.log("Lista actualizada desde MySQL:", usuarios);
+    // Aquí recorres 'usuarios' con forEach para llenar el <tbody> de tu tabla
+}
 
 // Al presionar Eliminar
 function eliminarUsuarioPorCedula() {

@@ -17,6 +17,7 @@
 <body>
 <div class="contenedor">
     <h2>Módulo de Gestión de Usuarios - Proyecto USACODI</h2>
+    <p th:if="${error}" th:text="${error}" style="color: #b00020; font-weight: bold;"></p>
 
     <!-- Formulario conectado al método POST /guardar -->
     <form th:action="@{/guardar}" th:object="${usuario}" method="post">
