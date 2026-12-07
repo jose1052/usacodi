@@ -26,6 +26,14 @@ public class UsuarioRestController {
     public List<Usuario> getAllUsuarios() {
         return usuarioRepository.findAll();
     }
+        //  CONSULTAR UN USUARIO POR ID (GET)
+        @GetMapping("/{id}")
+        public ResponseEntity<Usuario> getUsuarioById(@PathVariable Integer id) {
+            return usuarioRepository.findById(id)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        }
+    
 
     // 2. CREAR UN NUEVO USUARIO (POST)
     @PostMapping

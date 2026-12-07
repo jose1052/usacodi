@@ -214,7 +214,7 @@
 <!-- [PANEL 3] gestion de usuario -->
 <div id="gestionusuario" class="formulario-flotante" style="display: none;">
     
-    <!-- BLOQUE A: Formulario de Gestión Tradicional -->
+    <!--  Formulario de Gestión de usuario -->
     <div id="wrapperFormUsuario">
         <h2 class="encabezado-form">Gestión de Usuario</h2>
         <form action="nuevo_usuario" id="form-usuario">
@@ -223,9 +223,7 @@
             </div>
             <div class="input-group"><label for="nombres">Nombres:</label><input type="text" id="nombres"></div>
             <div class="input-group"><label for="apellidos">Apellidos:</label><input type="text" id="apellidos"></div>
-            <div class="input-group">
-                <label for="edad">edad:</label><input type="number" id="edad">
-            </div>
+            <div class="input-group"><label for="edad">edad:</label><input type="number" id="edad"></div>
             <div class="input-group"><label for="direccion">Direccion:</label><input type="text" id="direccion"></div>
             <div class="input-group"><label for="Correo">Correo:</label><input type="text" id="Correo"></div>
             <div class="input-group"><label for="contrasena">Contraseña:</label><input type="text" id="contrasena"></div>
@@ -243,7 +241,7 @@
                 <button type="submit" class="btn-guardar">Guardar</button>
             </div>
 
-            <!-- ACCIONES AVANZADAS POR CÉDULA -->
+            <!-- ACCIONES AVANZADAS POR CÉDULA AL EDITAR USUARIO -->
             <div class="acciones-cedula-seccion">
                 <h3>Acciones por Cédula</h3>
                 
@@ -254,7 +252,7 @@
                         <button type="button" class="btn-accion-azul" onclick="buscarYEditarUsuario()">Buscar</button>
                     </div>
                 </div>
-
+            <!-- ACCIONES AVANZADAS PARA ELIMINAR ALGUN USUARIO-->
                 <div class="control-cedula">
                     <label for="cedula-eliminar">Eliminar Usuario:</label>
                     <div class="busqueda-inline">
