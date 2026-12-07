@@ -233,7 +233,11 @@
             
         
             <div class="input-group"><label for="rol">Rol:</label><input type="text" id="rol"></div>
-            <div class="input-group"><label for="foto-perfil">Foto de perfil:</label><input type="file" id="foto-perfil" accept="image/*"></div>
+            <div class="input-group"><label for="foto-perfil">Foto de perfil:</label><input type="file" id="foto-perfil" accept="jpg, .jpeg, .png"></div>
+            <div style="margin-top: 8px;">
+                <img id="vista-previa-foto" src="" alt="Foto actual del usuario" style="display: none; width: 90px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid #ccc;">
+            </div>
+            
             
             <div class="form-botones">
                 

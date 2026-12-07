@@ -321,41 +321,15 @@ document.getElementById('formulario').addEventListener('submit', function(event)
 
 //GESTION DE USUARIOS
 // ==========================================
-
-document.getElementById('form-usuario').addEventListener('submit', function(event) {
-    event.preventDefault();
-
-    const formData = new FormData();
-    formData.append('nombres', document.getElementById('nombres').value);
-    formData.append('apellidos', document.getElementById('apellidos').value);
-    formData.append('Correo', document.getElementById('Correo').value);
-    formData.append('cargo', document.getElementById('cargo').value);
-    formData.append('rol', document.getElementById('rol').value);
-
-    const inputFotoPerfil = document.getElementById('foto-perfil');
-    if (inputFotoPerfil.files[0]) {
-        formData.append('foto-perfil', inputFotoPerfil.files[0]);
-    }
-
-    fetch('http://localhost:3000/api/usuario', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log("Usuario registrado:", data);
-        if (data.status === "success") {
-            // Llama aquí a tu panel de notificación verde/azul/rojo que creamos
-        }
-    })
-    .catch(error => console.error("Error:", error));
-});
-
+// ==========================================
+// CONTROL DE ALERTAS DE CANCELACIÓN DE USUARIO
+// ==========================================
+let modoEdicion = false;
 
 function mostrarAlertaCancelarUsuario(event) {
     if (event) {
         event.preventDefault();
-        event.stopPropagation(); // Congela cualquier comportamiento de la plantilla
+        event.stopPropagation();
     }
     document.getElementById('wrapperFormUsuario').style.display = 'none';
     document.getElementById('panelAlertaCancelarUsuario').style.display = 'block';
@@ -366,42 +340,102 @@ function cerrarAlertaCancelarUsuario() {
     document.getElementById('wrapperFormUsuario').style.display = 'block';
 }
 
-function confirmarCancelacionUsuario() {
+function restaurarFormularioUsuario() {
     document.getElementById('form-usuario').reset();
+    modoEdicion = false;
+
+    const inputId = document.getElementById("id_usuario");
+    inputId.readOnly = false;
+    inputId.style.backgroundColor = "";
+
+    const btnGuardar = document.querySelector("#form-usuario .btn-guardar");
+    if (btnGuardar) btnGuardar.textContent = "Guardar";
+
+    const imgPrevia = document.getElementById("vista-previa-foto");
+    if (imgPrevia) {
+        imgPrevia.src = "";
+        imgPrevia.style.display = "none";
+    }
+}
+
+function confirmarCancelacionUsuario() {
+    restaurarFormularioUsuario();
     document.getElementById('cedula-buscar').value = "";
     document.getElementById('cedula-eliminar').value = "";
     
     document.getElementById('panelAlertaCancelarUsuario').style.display = 'none';
     document.getElementById('wrapperFormUsuario').style.display = 'block';
     
-    togglePanel(''); // Recién aquí cerramos de forma global
+    togglePanel('');
 }
 
 // ==========================================
-// ACCIONES DE CREAR, EDITAR Y ELIMINAR (CONECTADO A SPRING BOOT)
+// GUARDAR, BUSCAR, EDITAR Y ELIMINAR + FOTO EN MYSQL (USACODI)
 // ==========================================
 
+function convertirImagenABase64(archivo) {
+    return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.readAsDataURL(archivo);
+        lector.onload = () => resolve(lector.result);
+        lector.onerror = error => reject(error);
+    });
+}
 
-
-let modoEdicion = false; // Controla si estoy creando (false) o editando (true)
-
-// Al presionar Guardar (Crear con ID manual o Actualizar)
+// 1. GUARDAR O ACTUALIZAR USUARIO (POST / PUT)
 document.getElementById("form-usuario").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const idUsuarioValor = document.getElementById("id_usuario").value.trim();
-    if (!idUsuarioValor) {
-        alert("⚠️ Por favor, ingrese el número de cédula o ID de usuario.");
+    const camposObligatorios = [
+        { id: "id_usuario", nombre: "Id usuario (Cédula)" },
+        { id: "nombres", nombre: "Nombres" },
+        { id: "apellidos", nombre: "Apellidos" },
+        { id: "edad", nombre: "Edad" },
+        { id: "direccion", nombre: "Dirección" },
+        { id: "Correo", nombre: "Correo electrónico" },
+        { id: "contrasena", nombre: "Contraseña" },
+        { id: "telefono", nombre: "Teléfono" },
+        { id: "rol", nombre: "Rol" }
+    ];
+
+    for (let campo of camposObligatorios) {
+        const elementoInput = document.getElementById(campo.id);
+        if (!elementoInput || elementoInput.value.trim() === "") {
+            alert(`⚠️ Campo obligatorio vacío: Complete "${campo.nombre}" antes de guardar.`);
+            if (elementoInput) {
+                elementoInput.focus();
+                elementoInput.style.border = "2px solid red";
+            }
+            return;
+        } else {
+            elementoInput.style.border = "";
+        }
+    }
+
+    const inputFoto = document.getElementById("foto-perfil");
+    if (!modoEdicion && (!inputFoto.files || inputFoto.files.length === 0)) {
+        alert("⚠️ Foto obligatoria: Por favor, seleccione una foto de perfil antes de guardar.");
+        inputFoto.focus();
         return;
     }
 
+    let fotoBase64 = null;
+    if (inputFoto.files && inputFoto.files.length > 0) {
+        try {
+            fotoBase64 = await convertirImagenABase64(inputFoto.files[0]);
+        } catch (err) {
+            alert("❌ Error al procesar la imagen seleccionada.");
+            return;
+        }
+    }
+
+    const idUsuarioValor = document.getElementById("id_usuario").value.trim();
     const rolTexto = document.getElementById("rol").value.trim();
     let idRolNumerico = parseInt(rolTexto);
     if (isNaN(idRolNumerico)) {
         idRolNumerico = rolTexto.toLowerCase().includes("admin") ? 1 : 2;
     }
 
-    // 1. Captura los datos incluyendo la cédula / idUsuario manual
     const datosUsuario = {
         idUsuario: parseInt(idUsuarioValor),
         nombres: document.getElementById("nombres").value.trim(),
@@ -411,10 +445,10 @@ document.getElementById("form-usuario").addEventListener("submit", async functio
         correo: document.getElementById("Correo").value.trim(),
         contrasena: document.getElementById("contrasena").value.trim(),
         telefono: document.getElementById("telefono").value.trim(),
-        idRol: idRolNumerico
+        idRol: idRolNumerico,
+        fotos: fotoBase64
     };
 
-    // Si venimos del botón Buscar, actualiza (PUT); de lo contrario, registra nuevo (POST)
     const url = modoEdicion 
         ? `http://localhost:8080/api/usuarios/${idUsuarioValor}` 
         : "http://localhost:8080/api/usuarios";
@@ -423,41 +457,35 @@ document.getElementById("form-usuario").addEventListener("submit", async functio
     try {
         const respuesta = await fetch(url, {
             method: metodo,
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(datosUsuario)
         });
 
         if (respuesta.ok) {
             const usuarioGuardado = await respuesta.json();
-            
-            this.reset();
-            document.getElementById("id_usuario").readOnly = false; // Desbloquea el campo ID
             const accionTexto = modoEdicion ? "actualizado" : "registrado";
-            modoEdicion = false; // Vuelve a modo creación
-
-            cargarUsuariosEnTabla();
+            restaurarFormularioUsuario();
 
             if (typeof mostrarPanelNotificacion === "function") {
-                mostrarPanelNotificacion('guardar', `El usuario ${usuarioGuardado.nombres} (Cédula/ID: ${usuarioGuardado.idUsuario}) fue ${accionTexto} en MySQL.`);
+                mostrarPanelNotificacion('guardar', `El usuario ${usuarioGuardado.nombres} (ID: ${usuarioGuardado.idUsuario}) fue ${accionTexto} en MySQL.`);
             } else {
-                alert(`✅ Usuario ${usuarioGuardado.nombres} ${accionTexto} correctamente con ID ${usuarioGuardado.idUsuario}.`);
+                alert(`✅ Usuario ${usuarioGuardado.nombres} ${accionTexto} correctamente en MySQL.`);
             }
         } else {
-            alert("❌ Error al guardar: verifica que la cédula/ID o el correo no estén repetidos y que el ID Rol exista en MySQL.");
+            alert("❌ Error al guardar en MySQL: Verifica que el ID o correo no estén duplicados y que el Rol exista.");
         }
     } catch (error) {
         console.error("Error de conexión con Spring Boot:", error);
-        alert("⚠️ No se pudo conectar con el servidor Spring Boot en el puerto 8080.");
+        alert("⚠️ No se pudo conectar con Spring Boot en el puerto 8080.");
     }
 });
 
-// Al presionar Buscar (Carga datos de MySQL y activa el modo edición)
+// 2. BUSCAR Y CARGAR USUARIO PARA EDITAR (GET por ID)
 async function buscarYEditarUsuario() {
     const idBuscar = document.getElementById("cedula-buscar").value.trim();
     if (!idBuscar) {
-        alert("Ingrese una cédula o ID para buscar.");
+        alert("⚠️ Ingrese el número de cédula o ID que desea buscar.");
+        document.getElementById("cedula-buscar").focus();
         return;
     }
 
@@ -467,34 +495,51 @@ async function buscarYEditarUsuario() {
         if (respuesta.ok) {
             const usuario = await respuesta.json();
 
-            document.getElementById("id_usuario").value = usuario.idUsuario;
-            document.getElementById("id_usuario").readOnly = true; // Protege el ID mientras editas
-            document.getElementById("nombres").value = usuario.nombres;
-            document.getElementById("apellidos").value = usuario.apellidos;
-            document.getElementById("edad").value = usuario.edad;
-            document.getElementById("direccion").value = usuario.direccion;
-            document.getElementById("Correo").value = usuario.correo;
-            document.getElementById("contrasena").value = usuario.contrasena;
-            document.getElementById("telefono").value = usuario.telefono;
-            document.getElementById("rol").value = usuario.idRol;
+            const inputId = document.getElementById("id_usuario");
+            inputId.value = usuario.idUsuario;
+            inputId.readOnly = true;
+            inputId.style.backgroundColor = "#e9ecef";
 
-            modoEdicion = true; // Activa el modo actualización (PUT)
+            document.getElementById("nombres").value = usuario.nombres || "";
+            document.getElementById("apellidos").value = usuario.apellidos || "";
+            document.getElementById("edad").value = usuario.edad || "";
+            document.getElementById("direccion").value = usuario.direccion || "";
+            document.getElementById("Correo").value = usuario.correo || "";
+            document.getElementById("contrasena").value = usuario.contrasena || "";
+            document.getElementById("telefono").value = usuario.telefono || "";
+            document.getElementById("rol").value = usuario.idRol || "";
+
+            const imgPrevia = document.getElementById("vista-previa-foto");
+            if (imgPrevia) {
+                if (usuario.fotos) {
+                    imgPrevia.src = usuario.fotos;
+                    imgPrevia.style.display = "block";
+                } else {
+                    imgPrevia.style.display = "none";
+                }
+            }
+
+            modoEdicion = true;
+            const btnGuardar = document.querySelector("#form-usuario .btn-guardar");
+            if (btnGuardar) btnGuardar.textContent = "Actualizar Usuario";
+
             document.getElementById("cedula-buscar").value = "";
-            alert(`Usuario encontrado: ${usuario.nombres} ${usuario.apellidos}. Modifique los datos que desee y presione Guardar.`);
+            alert(`✅ Usuario ${usuario.nombres} encontrado. Modifique los datos arriba y presione "Actualizar Usuario".`);
+            document.getElementById("form-usuario").scrollIntoView({ behavior: "smooth" });
         } else {
-            alert(`No se encontró ningún usuario con la cédula/ID ${idBuscar}.`);
+            alert(`❌ No se encontró ningún usuario con la cédula/ID ${idBuscar} en MySQL.`);
         }
     } catch (error) {
         console.error("Error al buscar usuario:", error);
-        alert("⚠️ Error de conexión con el servidor.");
+        alert("⚠️ No se pudo conectar con Spring Boot en el puerto 8080.");
     }
 }
 
-// Al presionar Eliminar
+// 3. ELIMINAR USUARIO POR CÉDULA / ID (DELETE)
 async function eliminarUsuarioPorCedula() {
     const cedula = document.getElementById('cedula-eliminar').value.trim();
     if (!cedula) {
-        alert("Ingrese una cédula o ID para eliminar.");
+        alert("⚠️ Ingrese el número de cédula o ID para eliminar.");
         return;
     }
 
@@ -506,31 +551,18 @@ async function eliminarUsuarioPorCedula() {
 
         if (respuesta.ok && resultado.deleted) {
             document.getElementById('cedula-eliminar').value = "";
-            cargarUsuariosEnTabla();
-
-            const mensaje = `El usuario con cédula/ID ${cedula} fue removido de MySQL de forma permanente.`;
+            const mensaje = `El usuario con cédula/ID ${cedula} fue eliminado de MySQL.`;
             if (typeof mostrarPanelNotificacion === "function") {
                 mostrarPanelNotificacion('eliminar', mensaje);
             } else {
-                alert(mensaje);
+                alert(`✅ ${mensaje}`);
             }
         } else {
-            alert("❌ No se pudo eliminar: el ID no existe o tiene registros asociados en MySQL.");
+            alert("❌ No se pudo eliminar: la cédula no existe o tiene registros asociados en MySQL.");
         }
     } catch (error) {
-        console.error("Error al eliminar en Spring Boot:", error);
+        console.error("Error al eliminar:", error);
         alert("⚠️ Error de conexión con el servidor.");
-    }
-}
-
-// Consulta de respaldo
-async function cargarUsuariosEnTabla() {
-    try {
-        const respuesta = await fetch("http://localhost:8080/api/usuarios");
-        const usuarios = await respuesta.json();
-        console.log("Lista actualizada desde MySQL:", usuarios);
-    } catch (error) {
-        console.error("Error al consultar usuarios:", error);
     }
 }
 
@@ -852,37 +884,8 @@ document.addEventListener("keydown", function (evento) {
 
 
 
-/* Simulación de base de datos de usuarios*/    
-let usuariosBD = {
-    "123456": { nombres: "Carlos", apellidos: "Mendoza", correo: "carlos@correo.com", cargo: "Desarrollador", rol: "Admin" },
-    "789012": { nombres: "Diana", apellidos: "Gómez", correo: "diana@correo.com", cargo: "Diseñadora", rol: "Editor" }
-};  
+ 
 
-// --- FUNCIÓN 1: BUSCAR Y RELLENAR PARA EDITAR ---
-function buscarYEditarUsuario() {
-    const cedula = document.getElementById('cedula-buscar').value.trim();
-    
-    if (cedula === "") {
-        alert("Por favor, digite un número de cédula.");
-        return;
-    }
-
-    const usuario = usuariosBD[cedula];
-
-    if (usuario) {
-        // Rellenar automáticamente los inputs principales del formulario superior
-        document.getElementById('nombres').value = usuario.nombres;
-        document.getElementById('apellidos').value = usuario.apellidos;
-        document.getElementById('Correo').value = usuario.correo;
-        document.getElementById('cargo').value = usuario.cargo;
-        document.getElementById('rol').value = usuario.rol;
-        
-        alert(`Usuario ${usuario.nombres} encontrado. Ahora puede editar sus datos arriba.`);
-    } else {
-        alert("No se encontró ningún usuario con esa cédula.");
-        limpiarFormularioUsuario();
-    }
-}
 
 
 // Función auxiliar para vaciar los campos del formulario

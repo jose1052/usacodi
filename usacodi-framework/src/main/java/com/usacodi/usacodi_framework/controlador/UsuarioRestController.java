@@ -54,6 +54,9 @@ public class UsuarioRestController {
             usuario.setContrasena(usuarioDetails.getContrasena());
             usuario.setTelefono(usuarioDetails.getTelefono());
             usuario.setIdRol(usuarioDetails.getIdRol());
+            if (usuarioDetails.getFotos() != null && !usuarioDetails.getFotos().isEmpty()){
+                usuario.setFotos(usuarioDetails.getFotos());
+            }
             return ResponseEntity.ok(usuarioRepository.save(usuario));
         }).orElse(ResponseEntity.notFound().build());
     }

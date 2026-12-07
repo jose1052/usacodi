@@ -34,6 +34,8 @@ public class Usuario {
 
     @Column(name = "id_rol")
     private Integer idRol;
+    @Column (name ="fotos", columnDefinition = "LONGTEXT")
+    private String fotos;
 
     public Usuario() {
     }
@@ -65,4 +67,8 @@ public class Usuario {
 
     public Integer getIdRol() { return idRol; }
     public void setIdRol(Integer idRol) { this.idRol = idRol; }
+
+    public String getFotos(){return fotos;}
+    public void setFotos(String fotos){this.fotos=fotos;}
+
 }
