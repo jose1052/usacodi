@@ -535,12 +535,22 @@ async function buscarYEditarUsuario() {
     }
 }
 
-// 3. ELIMINAR USUARIO POR CÉDULA / ID (DELETE)
+
+// 3. ELIMINAR USUARIO POR CÉDULA / ID CON CONFIRMACIÓN (DELETE)
 async function eliminarUsuarioPorCedula() {
     const cedula = document.getElementById('cedula-eliminar').value.trim();
+    
     if (!cedula) {
         alert("⚠️ Ingrese el número de cédula o ID para eliminar.");
+        document.getElementById('cedula-eliminar').focus();
         return;
+    }
+
+    // Ventana de confirmación antes de borrar en MySQL
+    const confirmar = confirm(`⚠️ ¿Estás seguro que deseas eliminar al usuario con cédula/ID ${cedula}? Esta acción no se puede deshacer.`);
+    
+    if (!confirmar) {
+        return; // Si presiona "Cancelar", detiene todo y no borra nada
     }
 
     try {
@@ -551,7 +561,8 @@ async function eliminarUsuarioPorCedula() {
 
         if (respuesta.ok && resultado.deleted) {
             document.getElementById('cedula-eliminar').value = "";
-            const mensaje = `El usuario con cédula/ID ${cedula} fue eliminado de MySQL.`;
+            const mensaje = `El usuario con cédula/ID ${cedula} fue eliminado de MySQL de forma permanente.`;
+            
             if (typeof mostrarPanelNotificacion === "function") {
                 mostrarPanelNotificacion('eliminar', mensaje);
             } else {
@@ -562,7 +573,7 @@ async function eliminarUsuarioPorCedula() {
         }
     } catch (error) {
         console.error("Error al eliminar:", error);
-        alert("⚠️ Error de conexión con el servidor.");
+        alert("⚠️ Error de conexión con el servidor Spring Boot.");
     }
 }
 

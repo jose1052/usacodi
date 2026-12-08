@@ -279,6 +279,16 @@
         </div>
     </div>
 </div>
+<!-- Panel de Alerta para Confirmar Eliminación de Usuario -->
+<div id="panelAlertaEliminarUsuario" class="panel-alerta" style="display: none;">
+    <div class="alerta-icono">🗑️</div>
+    <h2 class="alerta-titulo">¿Estás seguro que deseas eliminar a este usuario?</h2>
+    <p class="alerta-mensaje">Se eliminará de forma permanente de la base de datos al usuario con cédula/ID: <strong id="textoCedulaEliminar"></strong></p>
+    <div class="form-botones-alerta">
+        <button type="button" class="btn-alerta-aceptar" onclick="confirmarEliminacionUsuario()">Sí, Eliminar</button>
+        <button type="button" class="btn-alerta-volver" onclick="cerrarAlertaEliminarUsuario()">No, Volver</button>
+    </div>
+</div>
 
 <!-- PANEL ÚNICO PARA NOTIFICACIONES DE ÉXITO (Mismo nivel) -->
 <div id="panelNotificacion" class="panel-notificacion" style="display: none;">
@@ -401,9 +411,6 @@
         </div>
     </form>
 </div>
-
-
-
 
 
 
