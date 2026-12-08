@@ -493,7 +493,7 @@ const url = modoEdicion
 : "http://localhost:8080/api/usuarios";
 const metodo = modoEdicion ? "PUT" : "POST";
 
-
+    
 
 
 // 2. BUSCAR Y CARGAR USUARIO PARA EDITAR (GET por ID)
