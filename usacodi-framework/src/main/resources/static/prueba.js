@@ -1,3 +1,42 @@
+// ==========================================
+// CONTROL DE ACCESO POR ROLES (1: ADMIN, 2: USUARIO)
+// ==========================================
+document.addEventListener("DOMContentLoaded", function() {
+    const rolActivo = localStorage.getItem("usacodi_rol");
+    const nombreActivo = localStorage.getItem("usacodi_usuario");
+
+    // 1. Si no hay sesión iniciada, devuelve al login por seguridad
+    if (!rolActivo) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    // 2. Si el rol es 2 (Usuario estándar), oculta los botones exclusivos de Administrador
+    if (rolActivo === "2") {
+        const btnGestionUsuarios = document.getElementById("btn-gestionusuario");
+        const panelGestionUsuarios = document.getElementById("gestionusuario");
+        
+        if (btnGestionUsuarios) {
+            btnGestionUsuarios.style.display = "none"; // Oculta el botón del menú
+        }
+        if (panelGestionUsuarios) {
+            panelGestionUsuarios.remove(); // Elimina el formulario de usuarios del DOM por seguridad
+        }
+        console.log(`Sesión iniciada como Usuario Estándar (${nombreActivo}): Módulo de Gestión de Usuarios restringido.`);
+    }
+});
+
+// Función para el botón rojo "Cerrar Sesión" en prueba.html
+function cerrarSesionUsacodi() {
+    localStorage.removeItem("usacodi_rol");
+    localStorage.removeItem("usacodi_usuario");
+    window.location.href = "login.html";
+}
+
+
+
+
+
 //boton cerrar sesion de usacodi(administrador)
 
 
@@ -850,8 +889,11 @@ function cerrarAlertaCerrarSesion() {
 }
 
 function confirmarCierreSesion() {
-    window.location.href = "inicio_sesion.html";
+    localStorage.removeItem("usacodi_rol");
+    localStorage.removeItem("usacodi_usuario");
+    window.location.href = "login.html";
 }
+
 
 document.getElementById("panelAlertaCerrarSesion").addEventListener("click", function (evento) {
     if (evento.target === this) {

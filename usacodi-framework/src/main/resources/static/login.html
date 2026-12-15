@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso y Registro - USACODI</title>
+    <style>
+        /* Paleta de colores oficiales del proyecto USACODI */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #3f3f3f;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        /* Encabezado idéntico al menú principal */
+        .header-usacodi {
+            background: linear-gradient(90deg, #071952 0%, #102c80 100%);
+            padding: 18px 35px;
+            border-bottom: 2px solid #8b1e6b;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-usacodi h1 {
+            margin: 0;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 28px;
+            letter-spacing: 2px;
+            color: #ffffff;
+        }
+
+        .contenedor-central {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        /* Tarjeta con el degradado distintivo blanco -> azul índigo y borde magenta */
+        .tarjeta-auth {
+            background: linear-gradient(135deg, #f8fafc 0%, #cfd6f6 45%, #3740a3 100%);
+            width: 100%;
+            max-width: 440px;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid #8b1e6b;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            color: #111827;
+        }
+
+        .subtitulo-usacodi {
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #b91c1c;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        /* Pestañas con borde magenta */
+        .pestanas {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: rgba(15, 23, 42, 0.85);
+            border-radius: 8px;
+            border: 1px solid #8b1e6b;
+            overflow: hidden;
+        }
+
+        .pestana {
+            flex: 1;
+            padding: 11px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #cbd5e1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .pestana.activa {
+            background: linear-gradient(90deg, #0b2265, #1e40af);
+            color: #ffffff;
+            border-bottom: 3px solid #e11d48;
+        }
+
+        .campo { margin-bottom: 12px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #8b1e6b;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            color: #111827;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0b2265;
+            box-shadow: 0 0 6px rgba(139, 30, 107, 0.6);
+        }
+
+        /* Botón principal con el azul de Notificaciones y borde magenta */
+        .btn-enviar {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #1d4ed8, #1e3a8a);
+            color: #ffffff;
+            border: 1.5px solid #8b1e6b;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-enviar:hover {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+        }
+
+        /* Alertas con el rojo distintivo del botón cerrar sesión y verde de confirmación */
+        .alerta {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .alerta-ok {
+            background-color: #14532d;
+            color: #dcfce7;
+            border: 1.5px solid #22c55e;
+        }
+
+        .alerta-error {
+            background-color: #e11d48;
+            color: #ffffff;
+            border: 1.5px solid #881337;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 13px;
+            color: #111827;
+            font-weight: 600;
+        }
+        /* Animación suave al cambiar entre Login y Registro */
+@keyframes aparecerFormulario {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.animar-entrada {
+    animation: aparecerFormulario 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Efecto moderno de brillo y elevación en los botones */
+.btn-enviar {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-enviar:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(139, 30, 107, 0.5);
+}
+
+.btn-enviar:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+/* Círculo giratorio de carga */
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #ffffff;
+    animation: girar 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+    </style>
+
+
+    <script src="https://jsdelivr.net"></script>
+
+</head>
+<body>
+
+    <header class="header-usacodi">
+        <h1>USACODI</h1>
+    </header>
+
+    <div class="contenedor-central">
+        <div class="tarjeta-auth">
+            <div class="subtitulo-usacodi">Tu próximo vehículo, tu mejor elección</div>
+
+            <!-- Pestañas Login / Registro -->
+            <div class="pestanas">
+                <button type="button" class="pestana activa" id="tabLogin" onclick="cambiarVista('login')">Iniciar Sesión</button>
+                <button type="button" class="pestana" id="tabRegistro" onclick="cambiarVista('registro')">Registrarse</button>
+            </div>
+
+            <!-- Caja de respuesta de la API (/api/auth) -->
+            <div id="cajaAlerta" class="alerta"></div>
+
+            <!-- FORMULARIO 1: INICIO DE SESIÓN -->
+            <form id="formLogin">
+                <div class="campo">
+                    <label for="loginCorreo">Usuario (Correo electrónico):</label>
+                    <input type="email" id="loginCorreo" placeholder="josephm@gmail.com" required>
+                </div>
+                <div class="campo">
+                    <label for="loginContrasena">Contraseña:</label>
+                    <input type="password" id="loginContrasena" placeholder="Ingrese su contraseña" required>
+                </div>
+                <button type="submit" class="btn-enviar">Iniciar Sesión</button>
+            </form>
+
+            <!-- FORMULARIO 2: REGISTRO DE USUARIO -->
+            <form id="formRegistro" style="display: none;">
+                <div class="campo">
+                    <label for="regId">ID Usuario (Cédula):</label>
+                    <input type="number" id="regId" placeholder="Ej. 1098765432" required>
+                </div>
+                <div class="campo">
+                    <label for="regNombres">Nombres:</label>
+                    <input type="text" id="regNombres" placeholder="Ej. Joseph" required>
+                </div>
+                <div class="campo">
+                    <label for="regApellidos">Apellidos:</label>
+                    <input type="text" id="regApellidos" placeholder="Ej. Muños" required>
+                </div>
+                <div class="campo">
+                    <label for="regEdad">Edad:</label>
+                    <input type="number" id="regEdad" min="18" max="99" placeholder="Ej. 28" required>
+                </div>
+                <div class="campo">
+                    <label for="regDireccion">Dirección:</label>
+                    <input type="text" id="regDireccion" placeholder="Ej. Calle 30 # 15-20" required>
+                </div>
+                <div class="campo">
+                    <label for="regCorreo">Correo electrónico:</label>
+                    <input type="email" id="regCorreo" placeholder="usuario@usacodi.com" required>
+                </div>
+                <div class="campo">
+                    <label for="regContrasena">Contraseña:</label>
+                    <input type="password" id="regContrasena" placeholder="Cree una contraseña" required>
+                </div>
+                <div class="campo">
+                    <label for="regTelefono">Teléfono:</label>
+                    <input type="text" id="regTelefono" placeholder="Ej. 3101234567" required>
+                </div>
+                <div class="campo">
+                    <label for="regRolTexto">Rol asignado:</label>
+                    <input type="text" id="regRolTexto" value="Usuario Estándar" readonly style="background-color: #e2e8f0; color: #475569; font-weight: bold;">
+                    <input type="hidden" id="regRol" value="2">
+                </div>
+                
+                <button type="submit" class="btn-enviar">Registrar Usuario</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        version 1<br>
+        © 2026 USACODI - Todos los derechos reservados
+    </footer>
+
+    <script>
+        const API_AUTH = "http://localhost:8080/api/auth";
+
+        // Cambia de pestaña entre Login y Registro
+        function cambiarVista(vista) {
+            const formLogin = document.getElementById("formLogin");
+            const formRegistro = document.getElementById("formRegistro");
+            const tabLogin = document.getElementById("tabLogin");
+            const tabRegistro = document.getElementById("tabRegistro");
+
+            if (vista === "login") {
+                formRegistro.style.display = "none";
+                formLogin.style.display = "block";
+                tabLogin.classList.add("activa");
+                tabRegistro.classList.remove("activa");
+            } else {
+                formLogin.style.display = "none";
+                formRegistro.style.display = "block";
+                tabLogin.classList.remove("activa");
+                tabRegistro.classList.add("activa");
+            }
+        }
+
+        // Muestra alerta moderna con SweetAlert2 o respaldo nativo si no cargó el CDN
+        function mostrarNotificacion(tipo, titulo, texto, alCerrar) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: tipo,
+                    title: titulo,
+                    text: texto,
+                    background: '#1e293b',
+                    color: '#ffffff',
+                    confirmButtonColor: '#1d4ed8',
+                    confirmButtonText: 'Aceptar'
+                }).then(() => {
+                    if (alCerrar) alCerrar();
+                });
+            } else {
+                alert(`${titulo}\n${texto}`);
+                if (alCerrar) alCerrar();
+            }
+        }
+
+        // 1. SERVICIO WEB DE INICIO DE SESIÓN (POST /api/auth/login)
+        document.getElementById("formLogin").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const boton = this.querySelector(".btn-enviar");
+            const textoOriginal = boton.innerHTML;
+            boton.disabled = true;
+            boton.textContent = "Verificando...";
+
+            const credenciales = {
+                correo: document.getElementById("loginCorreo").value.trim(),
+                contrasena: document.getElementById("loginContrasena").value.trim()
+            };
+
+            try {
+                const respuesta = await fetch(`${API_AUTH}/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(credenciales)
+                });
+                const datos = await respuesta.json();
+
+                if (respuesta.ok) {
+                    localStorage.setItem("usacodi_usuario", datos.nombreUsuario);
+                    localStorage.setItem("usacodi_rol", datos.rol);
+                    mostrarNotificacion('success', datos.mensaje, `Bienvenido(a), ${datos.nombreUsuario}`, () => {
+                        window.location.href = "prueba.html";
+                    });
+                } else {
+                    mostrarNotificacion('error', datos.mensaje, 'Verifica tu correo o contraseña e intenta nuevamente.');
+                }
+            } catch (error) {
+                mostrarNotificacion('error', 'Sin conexión', 'Asegúrate de que Spring Boot esté encendido en el puerto 8080.');
+            } finally {
+                boton.disabled = false;
+                boton.innerHTML = textoOriginal;
+            }
+        });
+
+        // 2. SERVICIO WEB DE REGISTRO (POST /api/auth/registro)
+        document.getElementById("formRegistro").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const boton = this.querySelector(".btn-enviar");
+            const textoOriginal = boton.innerHTML;
+            boton.disabled = true;
+            boton.textContent = "Registrando...";
+
+            const nuevoUsuario = {
+                idUsuario: parseInt(document.getElementById("regId").value),
+                nombres: document.getElementById("regNombres").value.trim(),
+                apellidos: document.getElementById("regApellidos").value.trim(),
+                edad: parseInt(document.getElementById("regEdad").value),
+                direccion: document.getElementById("regDireccion").value.trim(),
+                correo: document.getElementById("regCorreo").value.trim(),
+                contrasena: document.getElementById("regContrasena").value.trim(),
+                telefono: document.getElementById("regTelefono").value.trim(),
+                idRol: parseInt(document.getElementById("regRol").value)
+            };
+
+            try {
+                const respuesta = await fetch(`${API_AUTH}/registro`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(nuevoUsuario)
+                });
+                const datos = await respuesta.json();
+
+                if (respuesta.ok) {
+                    this.reset();
+                    document.getElementById("regRol").value = "2"; // Mantiene el rol 2 tras limpiar
+                    mostrarNotificacion('success', '¡Registro Exitoso!', datos.mensaje, () => {
+                        cambiarVista('login');
+                    });
+                } else {
+                    mostrarNotificacion('error', 'Error en el registro', datos.mensaje);
+                }
+            } catch (error) {
+                mostrarNotificacion('error', 'Sin conexión', 'Error de comunicación con Spring Boot.');
+            } finally {
+                boton.disabled = false;
+                boton.innerHTML = textoOriginal;
+            }
+        });
+    </script>

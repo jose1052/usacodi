@@ -1,0 +1,23 @@
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; }
+.header-usacodi { background: #1e3a8a; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+.btn-notif { background: #2563eb; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+.badge { background: #ef4444; padding: 2px 7px; border-radius: 50%; margin-right: 5px; }
+.panel-flotante-notif { position: absolute; right: 30px; top: 65px; background: white; color: #333; width: 320px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 15px; z-index: 100; }
+.item-notif { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+.no-leida { background: #eff6ff; padding: 10px; border-radius: 6px; }
+.contenedor-modulo { max-width: 1000px; margin: 30px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.alerta { padding: 12px; border-radius: 6px; margin-bottom: 15px; font-weight: bold; }
+.alerta-exito { background: #dcfce7; color: #166534; }
+.alerta-error { background: #fee2e2; color: #991b1b; }
+.alerta-info { background: #dbeafe; color: #1e40af; }
+.barra-busqueda { display: flex; gap: 10px; margin-bottom: 20px; }
+.barra-busqueda input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+.formulario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 25px; }
+.formulario-grid input, .formulario-grid select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.grupo-botones { grid-column: 1 / -1; display: flex; gap: 10px; }
+.btn-primario { background: #1e3a8a; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+.btn-secundario { background: #64748b; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+.tabla-usuarios { width: 100%; border-collapse: collapse; }
+.tabla-usuarios th, .tabla-usuarios td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+.tabla-usuarios th { background: #1e3a8a; color: white; }
+.btn-eliminar { background: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
