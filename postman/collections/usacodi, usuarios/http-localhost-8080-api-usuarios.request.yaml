@@ -1,0 +1,7 @@
+$kind: http-request
+name: "http://localhost:8080/api/usuarios "
+description: ""
+url: http://localhost:8080/api/usuarios
+method: GET
+examples: .resources/http-localhost-8080-api-usuarios.resources/examples
+order: 3000

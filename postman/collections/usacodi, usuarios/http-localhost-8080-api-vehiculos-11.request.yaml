@@ -1,0 +1,29 @@
+$kind: http-request
+name: http://localhost:8080/api/vehiculos/11
+description: ""
+url: http://localhost:8080/api/vehiculos/11
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"idNuevaInfo\": 11,\r
+
+    \  \"placa\": \"STT 958\",\r
+
+    \  \"modelo\": \"HLLUX\",\r
+
+    \  \"anio\": \"2027-01-06\",\r
+
+    \  \"color\": \"Gris\",\r
+
+    \  \"tipo\": \"Camioneta\",\r
+
+    \  \"marca\": \"Toyota\",\r
+
+    \  \"estado\": \"ENTRE\",\r
+
+    \  \"idUsuario\": 1094264896\r
+
+    }"
+order: 9000

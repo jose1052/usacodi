@@ -1,0 +1,30 @@
+$kind: http-request
+name: http://localhost:8080/api/auth/registro
+description: ""
+url: http://localhost:8080/api/auth/registro
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"idUsuario\": 1095800111,\r
+
+    \  \"nombres\": \"Laura\",\r
+
+    \  \"apellidos\": \"Mendoza\",\r
+
+    \  \"edad\": 26,\r
+
+    \  \"direccion\": \"Carrera 25 # 14-10\",\r
+
+    \  \"correo\": \"laura.mendoza@usacodi.com\",\r
+
+    \  \"contrasena\": \"clave2026\",\r
+
+    \  \"telefono\": \"3159876543\",\r
+
+    \  \"idRol\": 2\r
+
+    }"
+examples: .resources/http-localhost-8080-api-auth-registro.resources/examples
+order: 1000

@@ -1,0 +1,6 @@
+$kind: http-request
+name: http://localhost:8080/api/vehiculos
+description: ""
+url: http://localhost:8080/api/vehiculos
+method: GET
+order: 8000

@@ -1,0 +1,56 @@
+$kind: http-example
+name: http://localhost:8080/api/auth/registro
+request:
+  url: http://localhost:8080/api/auth/registro
+  method: POST
+  body:
+    type: json
+    content: "{\r
+
+      \  \"idUsuario\": 1095800111,\r
+
+      \  \"nombres\": \"Laura\",\r
+
+      \  \"apellidos\": \"Mendoza\",\r
+
+      \  \"edad\": 26,\r
+
+      \  \"direccion\": \"Carrera 25 # 14-10\",\r
+
+      \  \"correo\": \"laura.mendoza@usacodi.com\",\r
+
+      \  \"contrasena\": \"clave2026\",\r
+
+      \  \"telefono\": \"3159876543\",\r
+
+      \  \"idRol\": 2\r
+
+      }"
+response:
+  statusCode: 409
+  statusText: ""
+  headers:
+    - key: Vary
+      value: Origin
+    - key: Vary
+      value: Access-Control-Request-Method
+    - key: Vary
+      value: Access-Control-Request-Headers
+    - key: Content-Type
+      value: application/json
+    - key: Transfer-Encoding
+      value: chunked
+    - key: Date
+      value: Fri, 18 Dec 2026 00:45:43 GMT
+    - key: Keep-Alive
+      value: timeout=60
+    - key: Connection
+      value: keep-alive
+  body:
+    type: json
+    content: |-
+      {
+        "estado": "error",
+        "mensaje": "Error en el registro: El correo electrónico ya se encuentra registrado."
+      }
+order: 3000

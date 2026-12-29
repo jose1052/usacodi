@@ -1,0 +1,27 @@
+$kind: http-request
+name: http://localhost:8080/api/tareas/7
+description: ""
+url: http://localhost:8080/api/tareas/7
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \        \"descripcion\": \"Validar frenos, suspensión y documentación del vehículo\",\r
+
+    \        \"estado\": \"terminada\",\r
+
+    \        \"fechaAsignacion\": \"2026-12-29\",\r
+
+    \        \"fechaFinalizacion\": \"2027-01-05\",\r
+
+    \        \"idTareas\": 7,\r
+
+    \        \"idUsuario\": 91161132,\r
+
+    \        \"prioridad\": \"Alta\",\r
+
+    \        \"titulo\": \"Inspección técnico-mecánica\"\r
+
+    \    }"
+order: 13000

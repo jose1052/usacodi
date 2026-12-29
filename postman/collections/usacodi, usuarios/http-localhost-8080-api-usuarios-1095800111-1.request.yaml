@@ -1,0 +1,7 @@
+$kind: http-request
+name: http://localhost:8080/api/usuarios/1095800111
+description: ""
+url: http://localhost:8080/api/usuarios/1095800111
+method: DELETE
+examples: .resources/http-localhost-8080-api-usuarios-1095800111-1.resources/examples
+order: 5000

@@ -1,0 +1,29 @@
+$kind: http-request
+name: http://localhost:8080/api/vehiculos
+description: ""
+url: http://localhost:8080/api/vehiculos
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"idNuevaInfo\": 10,\r
+
+    \  \"placa\": \"USA-999\",\r
+
+    \  \"modelo\": \"Dzire Hybrid\",\r
+
+    \  \"anio\": \"2026-01-15\",\r
+
+    \  \"color\": \"Blanco\",\r
+
+    \  \"tipo\": \"Sedan\",\r
+
+    \  \"marca\": \"Suzuki\",\r
+
+    \  \"estado\": \"ACT\",\r
+
+    \  \"idUsuario\": 91161132\r
+
+    }\r\n"
+order: 6000
