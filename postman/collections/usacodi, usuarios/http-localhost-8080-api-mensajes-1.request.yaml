@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:8080/api/mensajes
+description: ""
+url: http://localhost:8080/api/mensajes
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"contenido\": \"buen dia, donde se encuentra?\",\r
+
+    \  \"idUsuario\": 91161132,\r
+
+    \  \"destinatario\": 1059632845\r
+
+    }\r\n"
+order: 18000
